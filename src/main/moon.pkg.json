@@ -1,0 +1,12 @@
+{
+  "is-main": true,
+  "preferred-target" : "native",
+  "link": {
+    "native": {
+      "cc-link-flags" : "SDL3.lib"
+    }
+  },
+  "import": [
+    {"path": "yoyocat/moonedit/SDL3", "alias": "SDL"}
+  ]
+}

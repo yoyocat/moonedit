@@ -1,0 +1,9 @@
+{
+  "preferred-target" : "native",
+  "native-stub": [
+    "sdl3_stub.c"
+  ],
+  "import": [
+    "moonbitlang/x/encoding"
+  ]
+}
