@@ -232,16 +232,47 @@ pub const WINDOW_NOT_FOCUSABLE        : WindowFlags  = 0x0000000080000000    ///
 
 #external
 pub type Window
+#external
+pub type Surface
 
 pub extern "C" fn init_subsystem(flags : InitFlags) -> Bool = "SDL_InitSubSystem"
+
 #borrow(title)
-pub extern "C" fn sdl_create_window(title : Bytes, w : Int, h : Int, flags : WindowFlags) -> Window = "SDL_CreateWindow"
+extern "C" fn sdl_create_window_and_renderer(
+  title : Bytes,
+  width : Int,
+  height : Int,
+  flags : WindowFlags,
+  win : Ref[Window],
+  renderer : Ref[Renderer]) -> Bool = "SDL_CreateWindowAndRenderer"
+
+#borrow(title)
+extern "C" fn sdl_create_window(
+  title : Bytes, width : Int, height : Int, flags : WindowFlags) -> Window = "SDL_CreateWindow"
+
+#borrow(name)
+extern "C" fn sdl_create_renderer(window : Window, name : Bytes) -> Renderer = "_SDL_CreateRenderer"
+
+pub fn create_window_and_renderer(
+  title : String,
+  w : Int,
+  h : Int,
+  flags : WindowFlags,
+  win : Ref[Window],
+  renderer : Ref[Renderer]) -> Bool {
+  sdl_create_window_and_renderer(@encoding.encode(UTF8, title), w, h, flags, win, renderer)
+}
 
 pub fn create_window(title : String, w : Int, h : Int, flags : WindowFlags) -> Window {
   sdl_create_window(@encoding.encode(UTF8, title), w, h, flags)
 }
 
-pub extern "C" fn destroy_window(win : Window)  = "SDL_DestroyWindow"
+pub fn create_renderer(window : Window, name : String) -> Renderer {
+  sdl_create_renderer(window, @encoding.encode(UTF8, name))
+}
+
+pub extern "C" fn Window::destroy(win : Window)  = "SDL_DestroyWindow"
+pub extern "C" fn Surface::destroy(surface : Surface)  = "SDL_DestroySurface"
 
 
 pub struct Event {  // 128 bytes struct
@@ -264,15 +295,17 @@ pub struct Event {  // 128 bytes struct
   _pad16 : Int64
 }
 
+pub fn[T, U] Event::cast(self : T) -> U = "%identity"
+
 pub typealias UInt as MouseID
 pub typealias UInt as WindowID
 
 pub(all) enum MouseButtonFlags {
-  SDL_BUTTON_LEFT   =   1
-  SDL_BUTTON_MIDDLE =   2
-  SDL_BUTTON_RIGHT  =   3
-  SDL_BUTTON_X1     =   4
-  SDL_BUTTON_X2     =   5
+  BUTTON_LEFT   =   1
+  BUTTON_MIDDLE =   2
+  BUTTON_RIGHT  =   3
+  BUTTON_X1     =   4
+  BUTTON_X2     =   5
 } derive(Eq, Show)
 
 pub struct MouseDeviceEvent {
@@ -318,14 +351,26 @@ pub fn make_event() -> Event {
   }
 }
 
-pub extern "C" fn as_common_event(event: Event) -> CommonEvent = "as_event"
-pub extern "C" fn as_mouse_device_event(event: Event) -> MouseDeviceEvent = "as_event"
-pub extern "C" fn as_mouse_motion_event(event: Event) -> MouseMotionEvent = "as_event"
-
 #borrow(event)
 pub extern "C" fn poll_event(event : Event) -> Bool = "SDL_PollEvent"
-
 #borrow(event)
-pub extern "C" fn wait_event(event: Event) -> Bool = "SDL_WaitEvent"
+pub extern "C" fn wait_event(event : Event) -> Bool = "SDL_WaitEvent"
+#borrow(event)
+pub extern "C" fn wait_event_timeout(event : Event, ms : Int) -> Bool = "SDL_WaitEventTimeout"
 
 pub extern "C" fn quit() = "SDL_Quit"
+
+pub struct FRect {
+  x : Float
+  y : Float
+  w : Float
+  h : Float
+}
+
+pub impl Null for FRect
+
+pub const ALPHA_OPAQUE = 255
+
+pub typealias Int as Color
+
+pub extern "C" fn make_color(r : Byte, g : Byte, b : Byte, alpha : Byte) -> Color = "sdl_make_color"

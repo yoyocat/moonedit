@@ -3,7 +3,7 @@
   "preferred-target" : "native",
   "link": {
     "native": {
-      "cc-link-flags" : "SDL3.lib"
+      "cc-link-flags" : "SDL3.lib SDL3_ttf.lib"
     }
   },
   "import": [
