@@ -41,7 +41,7 @@ pub fn[T] Nullable::make(obj : T?) -> Nullable[T] {
 }
 
 ///|
-pub fn[T] Nullable::value(self : Nullable[T]) -> T? {
+pub fn[T] Nullable::val(self : Nullable[T]) -> T? {
   if self.is_null() {
     return None
   } else {
@@ -50,9 +50,22 @@ pub fn[T] Nullable::value(self : Nullable[T]) -> T? {
 }
 
 pub(open) trait Null {
-  null() -> Self = _
+  null() -> Nullable[Self] = _
 }
 
 impl Null with null() {
-  Nullable::_none().cast().unwrap()
+  Nullable::_none().cast()
+}
+
+#external
+pub type Pointer
+
+pub(open) trait Ptr {
+  ptr(Self) -> Pointer = _
+}
+
+fn[T] cast(val : T) -> Pointer = "%identity"
+
+impl Ptr with ptr(self) {
+  cast(self)
 }

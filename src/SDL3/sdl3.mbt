@@ -230,8 +230,44 @@ pub const WINDOW_METAL                : WindowFlags  = 0x0000000020000000    ///
 pub const WINDOW_TRANSPARENT          : WindowFlags  = 0x0000000040000000    ///**< window with transparent buffer */
 pub const WINDOW_NOT_FOCUSABLE        : WindowFlags  = 0x0000000080000000    ///**< window should not be focusable */
 
-#external
-pub type Window
+pub const PROP_WINDOW_CREATE_ALWAYS_ON_TOP_BOOLEAN               : Bytes  = b"SDL.window.create.always_on_top"
+pub const PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN                  : Bytes  = b"SDL.window.create.borderless"
+pub const PROP_WINDOW_CREATE_CONSTRAIN_POPUP_BOOLEAN             : Bytes  = b"SDL.window.create.constrain_popup"
+pub const PROP_WINDOW_CREATE_FOCUSABLE_BOOLEAN                   : Bytes  = b"SDL.window.create.focusable"
+pub const PROP_WINDOW_CREATE_EXTERNAL_GRAPHICS_CONTEXT_BOOLEAN   : Bytes  = b"SDL.window.create.external_graphics_context"
+pub const PROP_WINDOW_CREATE_FLAGS_NUMBER                        : Bytes  = b"SDL.window.create.flags"
+pub const PROP_WINDOW_CREATE_FULLSCREEN_BOOLEAN                  : Bytes  = b"SDL.window.create.fullscreen"
+pub const PROP_WINDOW_CREATE_HEIGHT_NUMBER                       : Bytes  = b"SDL.window.create.height"
+pub const PROP_WINDOW_CREATE_HIDDEN_BOOLEAN                      : Bytes  = b"SDL.window.create.hidden"
+pub const PROP_WINDOW_CREATE_HIGH_PIXEL_DENSITY_BOOLEAN          : Bytes  = b"SDL.window.create.high_pixel_density"
+pub const PROP_WINDOW_CREATE_MAXIMIZED_BOOLEAN                   : Bytes  = b"SDL.window.create.maximized"
+pub const PROP_WINDOW_CREATE_MENU_BOOLEAN                        : Bytes  = b"SDL.window.create.menu"
+pub const PROP_WINDOW_CREATE_METAL_BOOLEAN                       : Bytes  = b"SDL.window.create.metal"
+pub const PROP_WINDOW_CREATE_MINIMIZED_BOOLEAN                   : Bytes  = b"SDL.window.create.minimized"
+pub const PROP_WINDOW_CREATE_MODAL_BOOLEAN                       : Bytes  = b"SDL.window.create.modal"
+pub const PROP_WINDOW_CREATE_MOUSE_GRABBED_BOOLEAN               : Bytes  = b"SDL.window.create.mouse_grabbed"
+pub const PROP_WINDOW_CREATE_OPENGL_BOOLEAN                      : Bytes  = b"SDL.window.create.opengl"
+pub const PROP_WINDOW_CREATE_PARENT_POINTER                      : Bytes  = b"SDL.window.create.parent"
+pub const PROP_WINDOW_CREATE_RESIZABLE_BOOLEAN                   : Bytes  = b"SDL.window.create.resizable"
+pub const PROP_WINDOW_CREATE_TITLE_STRING                        : Bytes  = b"SDL.window.create.title"
+pub const PROP_WINDOW_CREATE_TRANSPARENT_BOOLEAN                 : Bytes  = b"SDL.window.create.transparent"
+pub const PROP_WINDOW_CREATE_TOOLTIP_BOOLEAN                     : Bytes  = b"SDL.window.create.tooltip"
+pub const PROP_WINDOW_CREATE_UTILITY_BOOLEAN                     : Bytes  = b"SDL.window.create.utility"
+pub const PROP_WINDOW_CREATE_VULKAN_BOOLEAN                      : Bytes  = b"SDL.window.create.vulkan"
+pub const PROP_WINDOW_CREATE_WIDTH_NUMBER                        : Bytes  = b"SDL.window.create.width"
+pub const PROP_WINDOW_CREATE_X_NUMBER                            : Bytes  = b"SDL.window.create.x"
+pub const PROP_WINDOW_CREATE_Y_NUMBER                            : Bytes  = b"SDL.window.create.y"
+pub const PROP_WINDOW_CREATE_COCOA_WINDOW_POINTER                : Bytes  = b"SDL.window.create.cocoa.window"
+pub const PROP_WINDOW_CREATE_COCOA_VIEW_POINTER                  : Bytes  = b"SDL.window.create.cocoa.view"
+pub const PROP_WINDOW_CREATE_WAYLAND_SURFACE_ROLE_CUSTOM_BOOLEAN : Bytes  = b"SDL.window.create.wayland.surface_role_custom"
+pub const PROP_WINDOW_CREATE_WAYLAND_CREATE_EGL_WINDOW_BOOLEAN   : Bytes  = b"SDL.window.create.wayland.create_egl_window"
+pub const PROP_WINDOW_CREATE_WAYLAND_WL_SURFACE_POINTER          : Bytes  = b"SDL.window.create.wayland.wl_surface"
+pub const PROP_WINDOW_CREATE_WIN32_HWND_POINTER                  : Bytes  = b"SDL.window.create.win32.hwnd"
+pub const PROP_WINDOW_CREATE_WIN32_PIXEL_FORMAT_HWND_POINTER     : Bytes  = b"SDL.window.create.win32.pixel_format_hwnd"
+pub const PROP_WINDOW_CREATE_X11_WINDOW_NUMBER                   : Bytes  = b"SDL.window.create.x11.window"
+pub const PROP_WINDOW_CREATE_EMSCRIPTEN_CANVAS_ID_STRING         : Bytes  = b"SDL.window.create.emscripten.canvas_id"
+pub const PROP_WINDOW_CREATE_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING  : Bytes  = b"SDL.window.create.emscripten.keyboard_element"
+
 #external
 pub type Surface
 
@@ -246,13 +282,6 @@ extern "C" fn sdl_create_window_and_renderer(
   win : Ref[Window],
   renderer : Ref[Renderer]) -> Bool = "SDL_CreateWindowAndRenderer"
 
-#borrow(title)
-extern "C" fn sdl_create_window(
-  title : Bytes, width : Int, height : Int, flags : WindowFlags) -> Window = "SDL_CreateWindow"
-
-#borrow(name)
-extern "C" fn sdl_create_renderer(window : Window, name : Bytes) -> Renderer = "_SDL_CreateRenderer"
-
 pub fn create_window_and_renderer(
   title : String,
   w : Int,
@@ -263,17 +292,7 @@ pub fn create_window_and_renderer(
   sdl_create_window_and_renderer(@encoding.encode(UTF8, title), w, h, flags, win, renderer)
 }
 
-pub fn create_window(title : String, w : Int, h : Int, flags : WindowFlags) -> Window {
-  sdl_create_window(@encoding.encode(UTF8, title), w, h, flags)
-}
-
-pub fn create_renderer(window : Window, name : String) -> Renderer {
-  sdl_create_renderer(window, @encoding.encode(UTF8, name))
-}
-
-pub extern "C" fn Window::destroy(win : Window)  = "SDL_DestroyWindow"
-pub extern "C" fn Surface::destroy(surface : Surface)  = "SDL_DestroySurface"
-
+pub extern "C" fn Surface::destroy(self : Surface)  = "SDL_DestroySurface"
 
 pub struct Event {  // 128 bytes struct
   event  : EventType
@@ -358,6 +377,8 @@ pub extern "C" fn wait_event(event : Event) -> Bool = "SDL_WaitEvent"
 #borrow(event)
 pub extern "C" fn wait_event_timeout(event : Event, ms : Int) -> Bool = "SDL_WaitEventTimeout"
 
+pub extern "C" fn delay(ms : UInt) = "SDL_Delay"
+
 pub extern "C" fn quit() = "SDL_Quit"
 
 pub struct FRect {
@@ -366,8 +387,15 @@ pub struct FRect {
   w : Float
   h : Float
 }
-
 pub impl Null for FRect
+
+pub struct Rect {
+  x : Int
+  y : Int
+  w : Int
+  h : Int
+}
+pub impl Null for Rect
 
 pub const ALPHA_OPAQUE = 255
 
